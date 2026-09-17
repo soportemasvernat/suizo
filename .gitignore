@@ -1,0 +1,15 @@
+/vendor/
+/param.ini
+/logica suizo web.txt
+/tkt-suizo.jpg
+/config.php
+/config/
+/.env
+/.env.*
+/releases/
+/logs/
+/pdf-cache/
+*.log
+*.bak
+Thumbs.db
+.DS_Store

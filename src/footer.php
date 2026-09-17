@@ -1,0 +1,1 @@
+</main><footer><span><img src="assets/hospital-logo.png" alt="" width="18" height="18"> Suizo-Web v<?= e(SUIZO_VERSION) ?> <span class="footer-divider">|</span> Gestión de horas</span><span>Hospital Delicia Concepción Masvernat</span></footer></div></div></body></html>

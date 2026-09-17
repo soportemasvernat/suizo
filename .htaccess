@@ -1,0 +1,7 @@
+Options -Indexes
+DirectoryIndex index.php
+<FilesMatch "(?i)\.(txt|md|sql|log|json|bak|ini)$">
+    Require all denied
+</FilesMatch>
+
+RedirectMatch 404 "(?i)/\.git(?:/|$)"
