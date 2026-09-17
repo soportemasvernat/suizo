@@ -1,50 +1,58 @@
-# Despliegue de Suizo-Web 1.0.0
+# Instalacion de Suizo-Web 1.0.1 en Debian 7
 
-Destino indicado: mismo servidor de Arandanos. Direccion, ruta y metodo de transferencia pendientes de confirmar.
-Esta version NO fue desplegada por el asistente.
+Destino: /var/www/suizo. PHP 5.4.45. Transferencia mediante WinSCP o SSH.
+Nada de este archivo se ejecuta automaticamente. No se modifico el servidor desde el desarrollo.
 
-## Requisitos
-- PHP 7.2 o superior compatible con las dependencias incluidas: PDO MySQL, mbstring y DOM; GD recomendado.
-- MySQL 5.5 o superior.
-- Apache 2.4 con AllowOverride que respete .htaccess. Si usa otro servidor, replicar sus restricciones.
-- Verificar la version PHP del servidor de Arandanos: que Arandanos funcione no garantiza que Suizo-Web sea compatible.
-- HTTPS en el sitio de produccion para proteger las credenciales de acceso.
+## 1. Copiar la aplicacion
+Usar suizo-web-1.0.1-php54.zip. NO usar el ZIP 1.0.0.
+Descomprimir el contenido del ZIP dentro de /var/www/suizo; index.php debe quedar directamente en esa carpeta.
+El paquete incluye lib/fpdf.php, fuentes y licencia. No necesita vendor ni Composer.
+Si hay una instalacion anterior, respaldarla y conservar su param.ini antes de reemplazar codigo.
 
-## Paquete e instalacion
-1. Respaldar el codigo/configuracion existentes y la base antes de aplicar cambios.
-2. Descomprimir suizo-web-1.0.0.zip en una carpeta independiente, sin sobrescribir Arandanos.
-3. El paquete incluye vendor con las versiones PDF utilizadas. No depende del vendor de Arandanos.
-4. Crear param.ini desde param.ini.example. En actualizaciones, conservar el param.ini del servidor.
-5. Copiar database/config.example.php fuera de la raiz publica, completar los valores y apuntar
-   la variable de entorno del servidor SUIZO_CONFIG a ese archivo.
-   La ruta predeterminada es dos niveles por encima de la carpeta de Suizo-Web + /config_suizo/config.php.
-   No asumir esa ruta sin verificar que quede fuera del directorio publico.
-6. Otorgar al proceso PHP escritura en las carpetas privadas login_attempts y pdf-cache al lado del archivo de configuracion.
-7. Si las tablas ya fueron creadas en la MISMA bdhospital, no volver a poblar cupos.
-   Para una instalacion nueva, ejecutar database/001_suizo.sql en la base correspondiente.
-8. Verificar que .git/, src/, database/ y los .ini/.txt/.md no sean accesibles por HTTP.
-9. Abrir el sistema y revisar login, permisos, devolucion/cupo, auditoria, PDF y ticket con datos autorizados.
+## 2. Configuracion de modulos
+Primera instalacion:
+cp /var/www/suizo/param.ini.example /var/www/suizo/param.ini
+Ajustar 1/0 segun los modulos que se quieran habilitar.
 
-La puesta en marcha no crea usuarios ni altera contrasenas. Los permisos SQL estan detallados en README.md.
-No cambiar la configuracion de los scripts de pruebas para apuntarlos a produccion.
-La impresion termica se realiza desde el navegador de la laptop que tenga instalada la impresora.
+## 3. Configuracion privada
+mkdir -p /etc/suizo/login_attempts
+Copiar database/config.example.php a /etc/suizo/config.php y completar host, puerto, base, usuario y contrasena.
+Puede copiarse de manera privada la configuracion ya usada localmente; no incluirla en Git.
+El valor host se debe revisar segun la conectividad del servidor Debian hacia MySQL.
 
-## Versionado
-- VERSION identifica la entrega y se muestra en el pie.
-- Git guarda el codigo. Etiqueta v1.0.0 para esta entrega; no mover ni reutilizar etiquetas publicadas.
-- CHANGELOG.md resume los cambios.
-- 1.0.1: correcciones; 1.1.0: funciones compatibles; 2.0.0: cambios incompatibles.
-- Las credenciales, param.ini local, datos, ejemplos personales y archivos temporales no se versionan.
-- vendor se incluye en el paquete de publicacion; sus versiones estan en DEPENDENCIAS.md y sus metadatos.
-- Conservar cada ZIP y su archivo SHA256. No editar un ZIP publicado.
-- El repositorio Git local requiere una copia de respaldo o un remoto privado; aun no se configuro un remoto.
+Para Apache ejecutandose como www-data (verificar el usuario real antes):
+chown root:www-data /etc/suizo /etc/suizo/config.php
+chmod 750 /etc/suizo
+chmod 640 /etc/suizo/config.php
+chown www-data:www-data /etc/suizo/login_attempts
+chmod 750 /etc/suizo/login_attempts
 
-## Cambios de base y regreso a una version anterior
-Agregar scripts numerados nuevos (002_..., 003_...), sin modificar migraciones ya aplicadas.
-Registrar que scripts se aplicaron en cada servidor. Actualmente el SQL inicial no cuenta con ejecutor automatico de migraciones.
-Para recuperar codigo anterior, usar el paquete anterior, conservando configuracion local.
-Volver al codigo no revierte datos ni cambios de esquema: evaluar compatibilidad y respaldo antes de restaurar una base.
+El codigo y lib/ requieren lectura para Apache; solo login_attempts requiere escritura.
+Esta version ya no usa pdf-cache.
+SUIZO_CONFIG permite usar otra ruta privada si fuera necesario.
 
-## Validacion disponible
-PHP y JavaScript fueron revisados durante el desarrollo. Hubo pruebas aisladas de reglas y persistencia.
-PDF, impresion y recorrido funcional final quedaron a cargo del usuario; no se declaran aprobados automaticamente.
+## 4. Revisar entorno sin tocar datos
+php /var/www/suizo/database/verificar-entorno.php
+php -l /etc/suizo/config.php
+Se requieren pdo_mysql, mbstring, json, session y zlib; OpenSSL o /dev/urandom para tokens.
+Las reglas .htaccess contemplan Apache 2.2 y 2.4. El sitio debe permitir esas reglas (AllowOverride).
+Asegurar que src/, lib/, database/, .git/ y archivos .ini/.txt no sean accesibles por HTTP.
+El chequeo CLI no prueba configuracion de Apache, conectividad ni contrasenas.
+
+## 5. Base de datos
+La instalacion actual informada ya tiene las tablas suizo.
+Si se usa la misma base, NO ejecutar nuevamente el INSERT masivo de cupos.
+Para otra base nueva, revisar y ejecutar database/001_suizo.sql.
+1.0.1 no requiere cambios de esquema respecto de 1.0.0.
+
+## 6. Abrir y revisar
+Si /var/www es la raiz publica del sitio: http://SERVIDOR/suizo/ (usar HTTPS cuando este configurado).
+Probar login, generacion, devolucion/cupo, auditoria, PDF y ticket con datos autorizados.
+No apuntar los antiguos scripts de pruebas a produccion.
+
+## Versiones y recuperacion
+VERSION y pie de pagina: 1.0.1. Git: etiqueta v1.0.1.
+Conservar ZIP y archivo SHA256. No reemplazar etiquetas ni paquetes anteriores.
+El ZIP 1.0.0 no es compatible con este servidor y no sirve para recuperar esta instalacion.
+Futuros cambios de base se entregaran en scripts nuevos numerados, con respaldo previo.
+Recuperar codigo no revierte datos ni cambios de esquema.

@@ -7,11 +7,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         if ($name==='' || mb_strlen($name,'UTF-8')>40 || !isset($_POST['clave']) || !is_string($_POST['clave']) || strlen($_POST['clave'])>256) throw new DomainException('Ingresá tu usuario y contraseña.');
         loginAttempt($name);
         $u=query('SELECT CODUSUARIO,NOMBRE,CLAVE,HABILITA,CADUCA FROM usuarios WHERE NOMBRE=?',array($name))->fetch();
-        if (!$u || !hash_equals(strtolower(trim($u['CLAVE'])),md5($_POST['clave']))) throw new DomainException('Usuario o contraseña incorrectos.');
+        if (!$u || !suizoHashEquals(strtolower(trim($u['CLAVE'])),md5($_POST['clave']))) throw new DomainException('Usuario o contraseña incorrectos.');
         $problem=accountProblem($u,date('Y-m-d'));
         if ($problem) throw new DomainException($problem);
         loginAttempt($name,true);
-        session_regenerate_id(true); $_SESSION['user_id']=(int)$u['CODUSUARIO']; $_SESSION['last_activity']=time(); $_SESSION['csrf']=bin2hex(random_bytes(32));
+        session_regenerate_id(true); $_SESSION['user_id']=(int)$u['CODUSUARIO']; $_SESSION['last_activity']=time(); $_SESSION['csrf']=bin2hex(suizoRandomBytes(32));
         redirect('index.php');
     } catch (Exception $ex) { $error=publicError($ex); }
 }

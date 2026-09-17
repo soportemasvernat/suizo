@@ -1,14 +1,17 @@
 # Cambios de Suizo-Web
 
-## 1.0.0 — 2026-09-17
-Primera version preparada para publicacion.
-- Login con usuarios del hospital, habilitacion y vigencia.
-- Permisos personales, devolucion, edicion y baja logica.
-- Cupo mensual de 180 minutos; exceso advertido sin bloqueo.
-- Historial consultable de cambios.
-- Ticket de 80 mm con logo del hospital.
-- Consulta semanal de fichajes y exportacion PDF de los resultados.
-- Habilitacion de modulos mediante param.ini.
-- Diseno adaptable con identidad de Suizo-Web y hospital.
+## 1.0.1 — 2026-09-17
+Adaptacion para PHP 5.4.45 y Debian 7; destino /var/www/suizo.
+- Reemplazo de DateTimeImmutable por DateTime.
+- Tokens seguros y comparacion de hashes compatibles con PHP 5.4.
+- Retiro de finally, Throwable y dirname con segundo argumento.
+- PDF mediante FPDF 1.86 incluido, sin Dompdf ni dependencias compartidas.
+- Logo, cabecera, estados y paginacion conservados en el informe.
+- Reglas .htaccess compatibles con Apache 2.2 y 2.4.
+- Ruta privada Linux: /etc/suizo/config.php.
+- Sin cambios de esquema de base.
+- Sintaxis revisada con PHP 5.4.45; validacion funcional a cargo del usuario.
 
-Estado: paquete preparado; despliegue y pruebas funcionales finales a cargo del responsable de la instalacion.
+## 1.0.0 — 2026-09-17
+Primera version local: login, permisos, cupos, auditoria, ticket, consulta semanal, PDF y param.ini.
+Requeria PHP moderno. NO instalar ese paquete en Debian 7 / PHP 5.4.

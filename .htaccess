@@ -1,7 +1,12 @@
 Options -Indexes
 DirectoryIndex index.php
 <FilesMatch "(?i)\.(txt|md|sql|log|json|bak|ini)$">
-    Require all denied
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
-
 RedirectMatch 404 "(?i)/\.git(?:/|$)"

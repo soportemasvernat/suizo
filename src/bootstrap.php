@@ -16,22 +16,24 @@ ini_set('session.use_only_cookies', '1');
 $cookiePath = rtrim(str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME'])), '/').'/';
 session_set_cookie_params(0, $cookiePath, '', !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', true);
 session_start();
+require __DIR__.'/compat.php';
 require __DIR__.'/domain.php';
 require __DIR__.'/repository.php';
 require __DIR__.'/modules.php';
 require __DIR__.'/reports.php';
 function e($value) { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function csrf() {
-    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(suizoRandomBytes(32));
     return $_SESSION['csrf'];
 }
 function checkCsrf() {
     $token = inputText($_POST, 'csrf');
-    if ($token === '' || !hash_equals(csrf(), $token)) throw new DomainException('La sesión del formulario venció. Recargá la página e intentá nuevamente.');
+    if ($token === '' || !suizoHashEquals(csrf(), $token)) throw new DomainException('La sesión del formulario venció. Recargá la página e intentá nuevamente.');
 }
 function configPath() {
     $override = getenv('SUIZO_CONFIG');
-    return $override ? $override : dirname(SUIZO_ROOT, 2).'/config_suizo/config.php';
+    if ($override) return $override;
+    return strncasecmp(PHP_OS,'WIN',3)===0 ? dirname(dirname(SUIZO_ROOT)).'/config_suizo/config.php' : '/etc/suizo/config.php';
 }
 function db() {
     static $pdo;
@@ -93,5 +95,6 @@ function loginAttempt($name, $reset = false) {
             $data['count']++;
         }
         ftruncate($handle,0); rewind($handle); fwrite($handle,json_encode($data)); fflush($handle);
-    } finally { flock($handle,LOCK_UN); fclose($handle); }
+    } catch (Exception $ex) { flock($handle,LOCK_UN); fclose($handle); throw $ex; }
+    flock($handle,LOCK_UN); fclose($handle);
 }

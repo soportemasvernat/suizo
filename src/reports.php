@@ -5,7 +5,7 @@ function rememberWeeklyReport($agent,$from,$to,$rows,$user) {
         if (time()-(int)$report['created']>1800) unset($_SESSION['weekly_reports'][$key]);
     }
     while (count($_SESSION['weekly_reports'])>=5) array_shift($_SESSION['weekly_reports']);
-    $token=bin2hex(random_bytes(16));
+    $token=bin2hex(suizoRandomBytes(16));
     $_SESSION['weekly_reports'][$token]=array('created'=>time(),'generated_at'=>date('d/m/Y H:i:s'),
         'user_id'=>(int)$user['CODUSUARIO'],'user_name'=>$user['NOMBRE'],
         'agent'=>$agent,'from'=>$from,'to'=>$to,'rows'=>$rows);

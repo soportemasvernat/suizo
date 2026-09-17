@@ -20,7 +20,7 @@ function recalculateMonths($keys) {
     $out=array();
     foreach ($keys as $key) {
         $from=sprintf('%04d-%02d-01',$key[1],$key[2]);
-        $to=(new DateTimeImmutable($from))->modify('+1 month')->format('Y-m-d');
+        $to=(new DateTime($from))->modify('+1 month')->format('Y-m-d');
         $sum=query('SELECT COALESCE(SUM(minutos_consumidos),0) FROM suizo_permisos WHERE agente_id=? AND fecha>=? AND fecha<? AND eliminado_en IS NULL',array($key[0],$from,$to))->fetchColumn();
         query('UPDATE suizo_cupos SET minutos_consumidos=?,actualizado_en=NOW() WHERE agente_id=? AND anio=? AND mes=?',array($sum,$key[0],$key[1],$key[2]));
         $out[]=query('SELECT agente_id,anio,mes,minutos_disponibles,minutos_consumidos FROM suizo_cupos WHERE agente_id=? AND anio=? AND mes=?',$key)->fetch();
@@ -84,7 +84,7 @@ function balance($agent,$date) {
     $key=monthKey($agent,$date);
     $b=query('SELECT minutos_disponibles,minutos_consumidos FROM suizo_cupos WHERE agente_id=? AND anio=? AND mes=?',$key)->fetch();
     if (!$b) $b=array('minutos_disponibles'=>180,'minutos_consumidos'=>0);
-    $from=substr($date,0,7).'-01'; $to=(new DateTimeImmutable($from))->modify('+1 month')->format('Y-m-d');
+    $from=substr($date,0,7).'-01'; $to=(new DateTime($from))->modify('+1 month')->format('Y-m-d');
     $b['pendientes']=(int)query("SELECT COUNT(*) FROM suizo_permisos WHERE agente_id=? AND fecha>=? AND fecha<? AND estado='GENERADO' AND eliminado_en IS NULL",array($agent,$from,$to))->fetchColumn();
     return $b;
 }

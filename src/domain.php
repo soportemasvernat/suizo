@@ -1,7 +1,7 @@
 <?php
 function validDate($value) {
     if (!is_string($value)) return false;
-    $d = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+    $d = DateTime::createFromFormat('!Y-m-d', $value);
     return $d && $d->format('Y-m-d') === $value && $value >= '1900-01-01' && $value <= '2100-12-31';
 }
 function inputText($data, $key, $default = '') {
@@ -44,6 +44,6 @@ function minutesLabel($minutes) {
 }
 function period($from, $to) {
     if (!validDate($from) || !validDate($to) || $from > $to) throw new DomainException('Revisá las fechas: desde debe ser anterior o igual a hasta.');
-    if ((new DateTimeImmutable($from))->diff(new DateTimeImmutable($to))->days > 366) throw new DomainException('Consultá períodos de hasta 367 días.');
+    if ((new DateTime($from))->diff(new DateTime($to))->days > 366) throw new DomainException('Consultá períodos de hasta 367 días.');
     return array($from, $to);
 }
