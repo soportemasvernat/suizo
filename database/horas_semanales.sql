@@ -28,16 +28,17 @@ CREATE TEMPORARY TABLE tmp_as_marcas (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     fecha DATE NOT NULL,
     fechayhora DATETIME NOT NULL,
+    tipo VARCHAR(5) NULL,
     KEY ix_fecha_id (fecha, id)
 );
 
-INSERT INTO tmp_as_marcas (fecha, fechayhora)
-SELECT DATE(fechayhora), fechayhora
+INSERT INTO tmp_as_marcas (fecha, fechayhora, tipo)
+SELECT DATE(fechayhora), fechayhora, tipo
 FROM logreloj
 WHERE codleg = @agente
   AND fechayhora >= CAST(@desde AS DATE)
   AND fechayhora < DATE_ADD(CAST(@hasta AS DATE), INTERVAL 1 DAY)
-ORDER BY fechayhora;
+ORDER BY fechayhora, tipoCarga;
 
 CREATE TEMPORARY TABLE tmp_as_marcas_copia LIKE tmp_as_marcas;
 INSERT INTO tmp_as_marcas_copia SELECT * FROM tmp_as_marcas;

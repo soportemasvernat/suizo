@@ -1,3 +1,15 @@
+# Actualización a Suizo-Web 1.0.3
+
+Conservar respaldo de código y base. Antes de habilitar el código nuevo, ejecutar una sola vez database/002_tipo_permiso.sql sobre bdhospital. Añade tipo_permiso con valor B para los registros existentes y no cambia cupos, consumos ni estados. Si la columna ya existe, no repetir el script.
+
+En una base nueva ejecutar primero database/001_suizo.sql y después 002_tipo_permiso.sql. El usuario SQL necesita SELECT en horariospersonal y legajos.horario. Confirmar la relación legajos.horario = horariospersonal.CODIGO y los campos DESCRIPCION y HORASEMA.
+
+Verificar con datos autorizados: A de 07:00 a 09:00 queda GENERADO con cero consumo; después de firma y devolución consume 120 minutos. Probar B con regreso opcional/duración, edición, baja y ticket con y sin horario. El tipo no admite cambios. La firma sigue siendo en papel.
+
+La generación masiva de cupos no forma parte de esta versión. No se ejecutaron migraciones ni pruebas sobre la base del hospital desde el desarrollo.
+
+Las siguientes instrucciones históricas describen el entorno de despliegue:
+
 # Instalacion de Suizo-Web 1.0.1 en Debian 7
 
 Destino: /var/www/suizo. PHP 5.4.45. Transferencia mediante WinSCP o SSH.

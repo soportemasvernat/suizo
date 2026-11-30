@@ -1,4 +1,18 @@
+## 1.0.3
+- Tipos A/B; tipo inmutable y permisos anteriores como B.
+- Entrada prevista/efectiva para A, con consumo únicamente al devolver.
+- Ticket con tipo, descripción de horario y horas semanales; aviso por datos faltantes.
+- Migración 002_tipo_permiso.sql requerida antes del código.
+- Generación masiva de cupos fuera de alcance.
+
 # Cambios de Suizo-Web
+
+## 1.0.2 — 2026-09-18
+- Regreso previsto opcional al generar: hora manual o calculada desde una duracion en horas y minutos.
+- Toda alta conserva GENERADO, con consumo cero.
+- Registrar devolucion es una accion posterior explicita: confirma llegada real, pasa a DEVUELTO y actualiza consumo.
+- La misma columna hora_llegada representa regreso previsto en GENERADO y llegada real en DEVUELTO; la auditoria conserva los cambios.
+- Sin cambios de esquema; no se modifican automaticamente permisos existentes.
 
 ## 1.0.1 — 2026-09-17
 Adaptacion para PHP 5.4.45 y Debian 7; destino /var/www/suizo.
